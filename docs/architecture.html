@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture – Factory Inventory Management System</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc;
+    --card: #ffffff; --blue: #2563eb; --green: #16a34a; --amber: #d97706; --violet: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { padding: 40px 48px 24px; border-bottom: 1px solid var(--line); background: var(--card); }
+  header h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; color: var(--muted); max-width: 760px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 48px 64px; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 40px 0 14px; }
+  .grid { display: grid; gap: 16px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p, .card li { color: var(--muted); font-size: 14px; margin: 4px 0; }
+  .card ul { padding-left: 18px; margin: 6px 0 0; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eff6ff; color: var(--blue); margin-right: 4px; }
+  .tag.green { background: #f0fdf4; color: var(--green); }
+  .tag.amber { background: #fffbeb; color: var(--amber); }
+  .tag.violet { background: #f5f3ff; color: var(--violet); }
+  svg { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  svg text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  th { background: var(--bg); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  td code, li code { background: var(--bg); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  @media (max-width: 800px) { .g3, .g2 { grid-template-columns: 1fr; } main, header { padding-left: 20px; padding-right: 20px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Factory Inventory Management System</h1>
+  <p>Full-stack demo application: a Vue 3 single-page app talks to a FastAPI service that serves in-memory data loaded from JSON files. No database.</p>
+</header>
+<main>
+
+<h2>System architecture</h2>
+<svg viewBox="0 0 1000 330" role="img" aria-label="Architecture diagram">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <!-- Browser -->
+  <rect x="20" y="30" width="270" height="270" rx="12" fill="#eff6ff" stroke="#2563eb"/>
+  <text x="155" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Frontend (browser)</text>
+  <text x="155" y="76" text-anchor="middle" font-size="12" fill="#64748b">Vue 3 + Vite · port 3000</text>
+  <rect x="40" y="94" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="155" y="119" text-anchor="middle" font-size="13" fill="#0f172a">Views (Dashboard, Orders, ...)</text>
+  <rect x="40" y="142" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="155" y="167" text-anchor="middle" font-size="13" fill="#0f172a">Composables: filters, i18n, auth</text>
+  <rect x="40" y="190" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="155" y="215" text-anchor="middle" font-size="13" fill="#0f172a">api.js (axios client)</text>
+  <rect x="40" y="238" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="155" y="263" text-anchor="middle" font-size="13" fill="#0f172a">Vue Router (6 routes)</text>
+
+  <!-- Backend -->
+  <rect x="385" y="30" width="270" height="270" rx="12" fill="#f0fdf4" stroke="#16a34a"/>
+  <text x="520" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Backend (API)</text>
+  <text x="520" y="76" text-anchor="middle" font-size="12" fill="#64748b">FastAPI + Uvicorn · port 8001</text>
+  <rect x="405" y="94" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="520" y="119" text-anchor="middle" font-size="13" fill="#0f172a">REST endpoints /api/*</text>
+  <rect x="405" y="142" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="520" y="167" text-anchor="middle" font-size="13" fill="#0f172a">In-memory filtering</text>
+  <rect x="405" y="190" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="520" y="215" text-anchor="middle" font-size="13" fill="#0f172a">Pydantic validation</text>
+  <rect x="405" y="238" width="230" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="520" y="263" text-anchor="middle" font-size="13" fill="#0f172a">CORS middleware (all origins)</text>
+
+  <!-- Data -->
+  <rect x="750" y="30" width="230" height="270" rx="12" fill="#fffbeb" stroke="#d97706"/>
+  <text x="865" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Data</text>
+  <text x="865" y="76" text-anchor="middle" font-size="12" fill="#64748b">JSON files in server/data/</text>
+  <rect x="770" y="94" width="190" height="40" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="865" y="119" text-anchor="middle" font-size="13" fill="#0f172a">mock_data.py (loader)</text>
+  <rect x="770" y="142" width="190" height="136" rx="6" fill="#fff" stroke="#e2e8f0"/>
+  <text x="865" y="166" text-anchor="middle" font-size="12" fill="#64748b">inventory · orders</text>
+  <text x="865" y="186" text-anchor="middle" font-size="12" fill="#64748b">demand_forecasts · backlog_items</text>
+  <text x="865" y="206" text-anchor="middle" font-size="12" fill="#64748b">spending · transactions</text>
+  <text x="865" y="226" text-anchor="middle" font-size="12" fill="#64748b">purchase_orders</text>
+  <text x="865" y="256" text-anchor="middle" font-size="11" fill="#64748b">loaded once at startup</text>
+
+  <line x1="290" y1="150" x2="383" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="337" y="140" text-anchor="middle" font-size="11" fill="#64748b">HTTP GET</text>
+  <line x1="383" y1="200" x2="292" y2="200" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="337" y="218" text-anchor="middle" font-size="11" fill="#64748b">JSON</text>
+  <line x1="655" y1="165" x2="748" y2="165" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="702" y="155" text-anchor="middle" font-size="11" fill="#64748b">read</text>
+</svg>
+
+<h2>Tech stack</h2>
+<div class="grid g3">
+  <div class="card">
+    <h3>Frontend</h3>
+    <p><span class="tag">Vue 3</span><span class="tag">Composition API</span><span class="tag">Vite 8</span></p>
+    <ul>
+      <li>Vue Router 4, axios</li>
+      <li>Custom SVG charts, CSS Grid layouts</li>
+      <li>Built-in English and Japanese i18n</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Backend</h3>
+    <p><span class="tag green">Python 3.11+</span><span class="tag green">FastAPI</span><span class="tag green">Pydantic 2</span></p>
+    <ul>
+      <li>Uvicorn server, dependencies managed with uv</li>
+      <li>Auto-generated docs at <code>/docs</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Data and tooling</h3>
+    <p><span class="tag amber">JSON files</span><span class="tag amber">pytest</span></p>
+    <ul>
+      <li>No database: data lives in memory</li>
+      <li>Backend tests in <code>tests/backend</code></li>
+      <li>Claude config: agents, commands, skills, MCP</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Data flow</h2>
+<div class="grid g2">
+  <div class="card">
+    <h3>Request path</h3>
+    <ul>
+      <li>1. The user changes one of the 4 filters (Time Period, Warehouse, Category, Order Status). State is shared through <code>useFilters.js</code>.</li>
+      <li>2. A view calls <code>api.js</code>, which sends the filters as query parameters (the period becomes <code>month</code>).</li>
+      <li>3. FastAPI filters the in-memory lists (<code>apply_filters</code>, <code>filter_by_month</code>).</li>
+      <li>4. Pydantic models validate the response, which is returned as JSON.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Rendering</h3>
+    <ul>
+      <li>5. The view stores raw data in refs (for example <code>allOrders</code>, <code>inventoryItems</code>).</li>
+      <li>6. Derived values (totals, rates, chart series) are computed properties.</li>
+      <li>7. Text goes through <code>useI18n.js</code> and the files in <code>locales/</code>.</li>
+      <li>8. Charts are drawn as custom SVG, with no chart library.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Frontend routes</h2>
+<table>
+  <tr><th>Path</th><th>View</th><th>Purpose</th></tr>
+  <tr><td><code>/</code></td><td>Dashboard.vue</td><td>KPIs, order health, inventory value by category, shortages</td></tr>
+  <tr><td><code>/inventory</code></td><td>Inventory.vue</td><td>Stock levels across warehouses</td></tr>
+  <tr><td><code>/orders</code></td><td>Orders.vue</td><td>Order tracking with status filters</td></tr>
+  <tr><td><code>/demand</code></td><td>Demand.vue</td><td>Demand forecasting with trends</td></tr>
+  <tr><td><code>/spending</code></td><td>Spending.vue</td><td>Spending analytics and breakdowns</td></tr>
+  <tr><td><code>/reports</code></td><td>Reports.vue</td><td>Quarterly reports and monthly trends</td></tr>
+</table>
+
+<h2>API endpoints</h2>
+<table>
+  <tr><th>Endpoint</th><th>Filters</th><th>Returns</th></tr>
+  <tr><td><code>GET /api/inventory</code>, <code>/api/inventory/{id}</code></td><td>warehouse, category</td><td>Inventory items</td></tr>
+  <tr><td><code>GET /api/orders</code>, <code>/api/orders/{id}</code></td><td>warehouse, category, status, month</td><td>Orders</td></tr>
+  <tr><td><code>GET /api/dashboard/summary</code></td><td>all four</td><td>Aggregated KPIs</td></tr>
+  <tr><td><code>GET /api/demand</code>, <code>/api/backlog</code></td><td>none</td><td>Forecasts, backlog items</td></tr>
+  <tr><td><code>GET /api/spending/*</code></td><td>none</td><td>Summary, monthly, categories, transactions</td></tr>
+  <tr><td><code>GET /api/reports/*</code></td><td>none</td><td>Quarterly reports, monthly trends</td></tr>
+</table>
+
+<h2>Where things live</h2>
+<div class="grid g3">
+  <div class="card"><h3>client/src</h3><ul><li><code>views/</code> pages</li><li><code>components/</code> modals, filter bar, menus</li><li><code>composables/</code> filters, i18n, auth</li><li><code>locales/</code> en.js, ja.js</li><li><code>api.js</code> HTTP client</li></ul></div>
+  <div class="card"><h3>server</h3><ul><li><code>main.py</code> app, models, endpoints</li><li><code>mock_data.py</code> JSON loader</li><li><code>data/*.json</code> sample data</li><li><code>generate_data.py</code> data generator</li></ul></div>
+  <div class="card"><h3>Project root</h3><ul><li><code>tests/backend</code> pytest suite</li><li><code>.claude/</code> agents, commands, skills, hooks</li><li><code>.mcp.json</code> MCP servers</li><li><code>CLAUDE.md</code> project instructions</li></ul></div>
+</div>
+
+</main>
+</body>
+</html>
